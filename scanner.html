@@ -2,7 +2,6 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>QR Scanner</title>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
@@ -27,18 +26,27 @@ body{
   border-radius:20px;
   box-shadow:0 0 30px cyan;
   text-align:center;
-  transform: perspective(900px) rotateX(8deg);
-  transition:0.4s;
-}
-
-.box:hover{
-  transform: perspective(900px) rotateX(0deg);
 }
 
 #reader{
   width:100%;
   border-radius:12px;
   overflow:hidden;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:cyan;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#00bcd4;
 }
 
 .upload{
@@ -54,32 +62,18 @@ input[type="file"]{
   color:white;
 }
 
-button{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border:none;
+#resultBox{
+  margin-top:15px;
+  padding:10px;
+  background:rgba(0,255,255,0.08);
   border-radius:10px;
-  background:cyan;
+}
+
+a{
+  color:cyan;
   font-weight:bold;
-  cursor:pointer;
-  transition:0.3s;
+  text-decoration:none;
 }
-
-button:hover{
-  background:#00bcd4;
-}
-
-.row{
-  display:flex;
-  gap:10px;
-}
-
-.row button{
-  width:50%;
-}
-
-a{color:cyan;text-decoration:none;}
 
 footer{
   margin-top:10px;
@@ -98,18 +92,17 @@ footer{
 <div id="reader"></div>
 
 <div class="upload">
-📁 Drag / Choose QR Image
+📁 Upload QR Image
 <input type="file" id="fileInput">
 </div>
 
-<button onclick="start()">Start Camera</button>
+<button onclick="start()">Start Camera Scan</button>
 
-<!-- 🔥 NEW BUTTON ADDED -->
 <button onclick="location.href='generator.html'">🚀 Generator QR</button>
 
-<div class="row">
-  <button onclick="location.href='index.html'">🏠 Home</button>
-</div>
+<div id="resultBox">Scan result will appear here...</div>
+
+<button onclick="location.href='index.html'">🏠 Home</button>
 
 <footer>
 made by Narendra Krishnan KS (AIML)<br>
@@ -122,7 +115,7 @@ made by Narendra Krishnan KS (AIML)<br>
 
 let scanner;
 
-// CAMERA SCAN
+// 📷 CAMERA SCAN
 function start(){
 
 scanner = new Html5QrcodeScanner("reader",{
@@ -131,13 +124,14 @@ scanner = new Html5QrcodeScanner("reader",{
 });
 
 scanner.render((text)=>{
-  alert("QR Result: " + text);
-  window.open(text,"_blank");
+
+  showResult(text);
+
 });
 
 }
 
-// IMAGE SCAN
+// 🖼 IMAGE SCAN
 document.getElementById("fileInput").addEventListener("change",function(e){
 
 let file=e.target.files[0];
@@ -148,14 +142,39 @@ let qr=new Html5Qrcode("reader");
 
 qr.scanFile(file,true)
 .then(text=>{
-  alert("QR Result: " + text);
-  window.open(text,"_blank");
+  showResult(text);
 })
 .catch(err=>{
   alert("Invalid QR Image");
 });
 
 });
+
+// 🔥 SHOW RESULT FUNCTION (CLICKABLE LINK)
+function showResult(text){
+
+document.getElementById("resultBox").innerHTML = "";
+
+// If it's a link
+if(text.startsWith("http")){
+  document.getElementById("resultBox").innerHTML =
+  `
+  <p>✅ QR Scanned Successfully</p>
+  <a href="${text}" target="_blank">🔗 Click to Open Link</a>
+  `;
+  
+  // optional auto open
+  // window.open(text,"_blank");
+}
+else{
+  document.getElementById("resultBox").innerHTML =
+  `
+  <p>✅ QR Scanned:</p>
+  <p>${text}</p>
+  `;
+}
+
+}
 
 </script>
 
