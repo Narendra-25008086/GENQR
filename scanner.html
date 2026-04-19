@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Scanner</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: radial-gradient(circle,#000,#111);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.box{
+  width:92%;
+  max-width:500px;
+  background:rgba(255,255,255,0.06);
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 0 30px cyan;
+  text-align:center;
+  transform: perspective(900px) rotateX(8deg);
+  transition:0.4s;
+}
+
+.box:hover{
+  transform: perspective(900px) rotateX(0deg);
+}
+
+#reader{
+  width:100%;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.upload{
+  margin-top:10px;
+  padding:20px;
+  border:2px dashed cyan;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+input[type="file"]{
+  margin-top:10px;
+  color:white;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:cyan;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#00bcd4;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+}
+
+.row button{
+  width:50%;
+}
+
+a{color:cyan;text-decoration:none;}
+
+footer{
+  margin-top:10px;
+  font-size:12px;
+  color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>📷 QR Scanner</h2>
+
+<div id="reader"></div>
+
+<div class="upload">
+📁 Drag / Choose QR Image
+<input type="file" id="fileInput">
+</div>
+
+<button onclick="start()">Start Camera</button>
+
+<!-- 🔥 NEW BUTTON ADDED -->
+<button onclick="location.href='generator.html'">🚀 Generator QR</button>
+
+<div class="row">
+  <button onclick="location.href='index.html'">🏠 Home</button>
+</div>
+
+<footer>
+made by Narendra Krishnan KS (AIML)<br>
+<a href="https://www.linkedin.com/" target="_blank">LinkedIn</a>
+</footer>
+
+</div>
+
+<script>
+
+let scanner;
+
+// CAMERA SCAN
+function start(){
+
+scanner = new Html5QrcodeScanner("reader",{
+  fps:10,
+  qrbox:250
+});
+
+scanner.render((text)=>{
+  alert("QR Result: " + text);
+  window.open(text,"_blank");
+});
+
+}
+
+// IMAGE SCAN
+document.getElementById("fileInput").addEventListener("change",function(e){
+
+let file=e.target.files[0];
+
+if(!file) return;
+
+let qr=new Html5Qrcode("reader");
+
+qr.scanFile(file,true)
+.then(text=>{
+  alert("QR Result: " + text);
+  window.open(text,"_blank");
+})
+.catch(err=>{
+  alert("Invalid QR Image");
+});
+
+});
+
+</script>
+
+</body>
+</html>

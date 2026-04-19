@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: radial-gradient(circle,#000,#111);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.box{
+  width:92%;
+  max-width:450px;
+  background:rgba(255,255,255,0.06);
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 0 30px cyan;
+  text-align:center;
+  transform: perspective(900px) rotateY(8deg);
+  transition:0.5s;
+}
+
+.box:hover{
+  transform: perspective(900px) rotateY(0deg);
+}
+
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+}
+
+input,select{background:#111;color:white}
+
+button{
+  background:cyan;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{background:#00bcd4}
+
+#drop{
+  margin-top:10px;
+  padding:20px;
+  border:2px dashed cyan;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+#qrcode{
+  margin-top:15px;
+  background:white;
+  padding:10px;
+  display:inline-block;
+  border-radius:12px;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+}
+
+.row button{width:50%}
+
+footer{
+  margin-top:15px;
+  font-size:12px;
+  color:#aaa;
+}
+
+a{color:cyan}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>🚀 QR Generator</h2>
+
+<input id="text" placeholder="URL / YouTube / Text">
+
+<div id="drop">📁 Drag & Drop Image</div>
+<input type="file" id="fileInput" hidden>
+
+<select id="format">
+  <option disabled selected>Select Format</option>
+  <option value="png">PNG</option>
+  <option value="jpg">JPG</option>
+  <option value="webp">WEBP</option>
+  <option value="gif">GIF</option>
+  <option value="pdf">PDF</option>
+</select>
+
+<button onclick="generateQR()">Generate QR</button>
+
+<div id="qrcode"></div>
+
+<button onclick="downloadQR()">Download</button>
+
+<div class="row">
+  <button onclick="location.href='scanner.html'">📷 Scan</button>
+  <button onclick="location.href='index.html'">🏠 Home</button>
+</div>
+
+<footer>
+Made by Narendra Krishnan KS (AIML)<br>
+<a href="https://www.linkedin.com/" target="_blank">LinkedIn</a>
+</footer>
+
+</div>
+
+<script>
+
+const API_KEY="38da8be9bda7f5bb50ebd480ffd134bc";
+
+let qrCanvas;
+let fileData=null;
+
+let drop=document.getElementById("drop");
+let fileInput=document.getElementById("fileInput");
+
+drop.onclick=()=>fileInput.click();
+
+fileInput.onchange=(e)=>{
+fileData=e.target.files[0];
+drop.innerText="✔ Image Selected";
+};
+
+drop.addEventListener("drop",(e)=>{
+e.preventDefault();
+fileData=e.dataTransfer.files[0];
+drop.innerText="✔ Image Selected";
+});
+
+drop.addEventListener("dragover",(e)=>e.preventDefault());
+
+async function upload(file){
+let form=new FormData();
+form.append("image",file);
+
+let res=await fetch("https://api.imgbb.com/1/upload?key="+API_KEY,{
+method:"POST",
+body:form
+});
+
+let data=await res.json();
+return data.data.url;
+}
+
+async function generateQR(){
+
+let text=document.getElementById("text").value;
+
+document.getElementById("qrcode").innerHTML="";
+
+let qrData="";
+
+if(fileData){
+qrData=await upload(fileData);
+}
+else if(text){
+qrData=text;
+}
+else return;
+
+new QRCode(document.getElementById("qrcode"),{
+text:qrData,
+width:220,
+height:220
+});
+
+setTimeout(()=>{
+qrCanvas=document.querySelector("#qrcode canvas");
+},300);
+
+}
+
+function downloadQR(){
+
+let format=document.getElementById("format").value;
+
+let a=document.createElement("a");
+
+if(format==="png"){
+a.href=qrCanvas.toDataURL("image/png");
+a.download="qr.png";
+}
+
+if(format==="jpg"){
+a.href=qrCanvas.toDataURL("image/jpeg");
+a.download="qr.jpg";
+}
+
+if(format==="webp"){
+a.href=qrCanvas.toDataURL("image/webp");
+a.download="qr.webp";
+}
+
+if(format==="gif"){
+a.href=qrCanvas.toDataURL("image/gif");
+a.download="qr.gif";
+}
+
+if(format==="pdf"){
+const {jsPDF}=window.jspdf;
+let pdf=new jsPDF();
+pdf.addImage(qrCanvas.toDataURL("image/png"),"PNG",50,30,100,100);
+pdf.save("qr.pdf");
+return;
+}
+
+a.click();
+
+}
+
+</script>
+
+</body>
+</html>

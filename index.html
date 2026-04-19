@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR System Home</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: radial-gradient(circle,#0f0f0f,#000);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card{
+  width:90%;
+  max-width:400px;
+  background:rgba(255,255,255,0.05);
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 0 25px cyan;
+  transform: perspective(800px) rotateX(10deg);
+  transition:0.5s;
+}
+
+.card:hover{
+  transform: perspective(800px) rotateX(0deg) scale(1.02);
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:cyan;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{background:#00bcd4}
+
+a{color:cyan}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>🚀GEN QR System</h2>
+
+  <button onclick="location.href='generator.html'">📌 QR Generator</button>
+  <button onclick="location.href='scanner.html'">📷 QR Scanner</button>
+
+  <p style="margin-top:10px;font-size:12px">
+   Made by Narendra Krishnan KS (AIML)<br>
+    <a href="https://www.linkedin.com/" target="_blank">LinkedIn</a>
+  </p>
+</div>
+
+</body>
+</html>
